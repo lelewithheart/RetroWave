@@ -29,7 +29,7 @@ COPY_AS_IS = ["game.js", "config.js", "styles.css", "skinshop.txt"]
 CACHE_URL_LINE = 'const CACHE_URL = "https://kelvik.at/roguewave";'
 PLATFORM_TAG = '<script>window.RW_PLATFORM = "crazygames";</script>'
 # Changelog lines that mention other platforms or things this build does not have.
-CHANGELOG_DROP = re.compile(r"supporter cache|itch|kelvik", re.IGNORECASE)
+CHANGELOG_DROP = re.compile(r"supporter cache|itch|kelvik|discord", re.IGNORECASE)
 # Nothing in the bundle may point outside it, except the CrazyGames SDK itself.
 ALLOWED_URL = "https://sdk.crazygames.com/"
 

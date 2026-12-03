@@ -152,6 +152,10 @@ const SKIN_ASSET_TELEMETRY = {
 // index.html). Plain web builds such as itch leave it unset.
 const PLATFORM = (typeof window.RW_PLATFORM === "string") ? window.RW_PLATFORM : "web";
 
+// Community Discord. CrazyGames allows no links off the platform, so it stays hidden there.
+const DISCORD_URL = PLATFORM === "crazygames" ? "" : "https://discord.gg/MHUwd22Ccr";
+const DISCORD_LOGO = (typeof Path2D === "function") ? new Path2D("M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z") : null;
+
 const APP_CONFIG = {
     monetization: false,
 };
@@ -7980,6 +7984,9 @@ const game = {
         ctx.fillStyle = pillAccent;
         ctx.fillText(dailyText, CANVAS_W / 2, dailyY + pillH / 2);
 
+        // ── Discord card (right of the run setup) ──
+        this.drawDiscordCard();
+
         // ── Bottom navigation: six even buttons, one clean row ──
         this.drawMenuNav();
 
@@ -7990,6 +7997,55 @@ const game = {
             ? (isMobile ? "Touch right side to aim" : "Mouse to aim")
             : "Auto-aim";
         ctx.fillText(`WASD / Arrows to move  ·  SPACE to dash  ·  ${aimHint}  ·  ENTER to play`, CANVAS_W / 2, CANVAS_H - 18);
+    },
+
+    /** Blurple "Join the Discord" card on the right side of the start menu. */
+    drawDiscordCard() {
+        if (!DISCORD_URL) return;
+        const w = 168, h = 196;
+        const x = CANVAS_W - w - 18, y = 152;
+        const hov = Mouse.inRect(x, y, w, h);
+        const bob = Math.sin(frameNow * 0.003) * 2;
+        ctx.save();
+        ctx.shadowColor = `rgba(88,101,242,${hov ? 0.9 : 0.55})`;
+        ctx.shadowBlur = hov ? 30 : 18;
+        const g = ctx.createLinearGradient(x, y, x, y + h);
+        g.addColorStop(0, hov ? "#7983f5" : "#5865f2");
+        g.addColorStop(1, hov ? "#5865f2" : "#3c45a5");
+        drawRoundRect(x, y, w, h, 14);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(220,225,255,0.85)";
+        ctx.lineWidth = hov ? 2.4 : 1.6;
+        ctx.stroke();
+        ctx.restore();
+        if (DISCORD_LOGO) {
+            const s = 0.56;
+            ctx.save();
+            ctx.translate(x + w / 2 - 127.14 * s / 2, y + 24 + bob);
+            ctx.scale(s, s);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill(DISCORD_LOGO);
+            ctx.restore();
+        }
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = uiFont(17, "bold");
+        ctx.fillText("JOIN THE", x + w / 2, y + 102);
+        ctx.font = uiFont(22, "bold");
+        ctx.fillText("DISCORD", x + w / 2, y + 126);
+        ctx.fillStyle = "rgba(235,238,255,0.85)";
+        ctx.font = uiFont(11, "bold");
+        ctx.fillText("News · bugs · clips", x + w / 2, y + 152);
+        ctx.fillText(this.discordMessage || "Talk to the dev", x + w / 2, y + 170, w - 16);
+        if (hov && Mouse.clicked) {
+            Mouse.clicked = false;
+            // No "noopener" flag: with it window.open always returns null and we could not tell a blocked popup.
+            const win = window.open(DISCORD_URL, "_blank");
+            if (win) win.opener = null;
+            else this.discordMessage = "discord.gg/MHUwd22Ccr";
+        }
     },
 
     /** Soft ambient backdrop shared by the menu screens. */
